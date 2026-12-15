@@ -630,9 +630,12 @@
     last=img; im.src=img.src; im.alt=img.alt;
     const fc=img.closest('figure')?.querySelector('figcaption');
     cap.textContent=img.getAttribute('data-cap')||(fc?fc.textContent:'')||(img.parentNode.querySelector('.cap')||{}).textContent||'';
-    lb.hidden=false; document.getElementById('lbClose').focus();
+    lb.hidden=false; document.getElementById('lbClose').focus({preventScroll:true});
+    try{ history.pushState({lb:1},''); }catch(_){}
   }
-  function close(){ lb.hidden=true; im.removeAttribute('src'); if(last&&last.focus) last.focus(); }
+  function hide(){ lb.hidden=true; im.removeAttribute('src'); if(last&&last.focus) last.focus({preventScroll:true}); }
+  function close(){ if(history.state&&history.state.lb){ history.back(); } else { hide(); } }
+  window.addEventListener('popstate',()=>{ if(!lb.hidden) hide(); });
   document.addEventListener('click',e=>{
     const img=e.target.closest&&e.target.closest('figure img, .hero img');
     if(img&&!lb.contains(img)){ open(img); return; }
